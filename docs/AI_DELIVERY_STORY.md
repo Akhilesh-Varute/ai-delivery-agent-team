@@ -6,11 +6,7 @@
 
 > **How to read this.** The story follows the delivery lifecycle: **Discover → Design → Build → Evaluate → Secure → Deploy → Operate → Improve**. Each stage links to the code, tests or decision record that shows it. Lines marked ✏️ are for real figures from my production application; the proof of concept in this repo uses synthetic data, and its numbers are labelled as such.
 
-```mermaid
-flowchart LR
-    A[Discover] --> B[Design] --> C[Build] --> D[Evaluate] --> E[Secure] --> F[Deploy] --> G[Operate] --> H[Improve]
-    H -- "failures become eval cases<br/>lessons become playbook rules" --> D
-```
+![Delivery lifecycle: Discover, Design, Build, Evaluate, Secure, Deploy, Operate, Improve, with failures feeding back into evaluation](diagrams/delivery-lifecycle.png)
 
 ---
 

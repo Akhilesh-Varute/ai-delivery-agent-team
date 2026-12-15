@@ -85,25 +85,17 @@ All settings are in [`.env.example`](.env.example).
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    D[(User cloud data)] --> G[Guardrails in code<br/>PII redaction · injection check]
-    G --> S[Summarizer<br/>fast model · map]
-    S --> P[Planner<br/>fast model]
-    P --> A[Analyst<br/>primary model + tools]
-    A --> GEN[Generator<br/>primary model]
-    GEN --> R{Reviewer<br/>score + feedback}
-    R -- "below threshold → feedback" --> GEN
-    R -- "QUALITY_MET · STAGNATION ·<br/>TOKEN_BUDGET · MAX_ITERATIONS" --> V[Grounding check]
-    V --> O[(Generated data + run_id)]
-    R -. lessons .-> M[(Team playbook)]
-    M -. injected into prompts .-> GEN
-    S & P & A & GEN & R --> L[LLM interface]
-    L --> B[Amazon Bedrock<br/>+ Guardrails]
-    L --> AN[Anthropic API]
-    L --> OA[OpenAI-compatible<br/>incl. local models]
-    L --> MK[Mock]
-```
+<p align="center">
+  <img src="docs/diagrams/architecture.png" alt="Architecture: guardrails, summarizer, planner, analyst, generator, reviewer loop, grounding check, and team playbook memory" width="560">
+</p>
+
+Every agent talks to models through one provider-agnostic interface:
+
+<p align="center">
+  <img src="docs/diagrams/providers.png" alt="The agent team calls one LLM interface, which routes to Amazon Bedrock, the Anthropic API, OpenAI-compatible endpoints, or an offline mock" width="760">
+</p>
+
+<sub>Diagram sources (Mermaid) are in [`docs/diagrams/`](docs/diagrams/).</sub>
 
 ## Loops and break conditions
 

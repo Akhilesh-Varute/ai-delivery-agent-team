@@ -1,0 +1,12 @@
+flowchart TD
+    D[(User cloud data)] --> G["<b>Guardrails in code</b><br/>PII redaction · injection check"]
+    G --> S["<b>Summarizer</b> · fast model<br/>map over token-bounded chunks"]
+    S --> P["<b>Planner</b> · fast model"]
+    P --> A["<b>Analyst</b> · primary model<br/>computes facts with tools"]
+    A --> GEN["<b>Generator</b> · primary model"]
+    GEN --> R{"<b>Reviewer</b><br/>score + feedback"}
+    R -- "below threshold:<br/>send feedback" --> GEN
+    R -- "break: QUALITY_MET · STAGNATION<br/>TOKEN_BUDGET · MAX_ITERATIONS" --> V["<b>Grounding check</b><br/>every ID must exist in the input"]
+    V --> O[(Generated data + run_id)]
+    R -. "lessons learned" .-> M[("<b>Team playbook</b><br/>long-term memory")]
+    M -. "injected into prompts" .-> GEN

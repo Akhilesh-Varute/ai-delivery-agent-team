@@ -1,0 +1,6 @@
+flowchart LR
+    T["<b>Agent team</b><br/>summarizer · planner · analyst<br/>generator · reviewer"] --> L["<b>LLM interface</b><br/>one message format<br/>retries · backoff · cost tracking"]
+    L --> B["Amazon Bedrock<br/>+ Guardrails"]
+    L --> AN["Anthropic API"]
+    L --> OA["OpenAI-compatible<br/>OpenAI · Ollama · vLLM"]
+    L --> MK["Mock<br/>offline tests and CI"]

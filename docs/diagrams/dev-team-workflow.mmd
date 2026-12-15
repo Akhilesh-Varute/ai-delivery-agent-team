@@ -1,0 +1,14 @@
+flowchart TD
+    F([Feature request]) --> A["<b>Architect</b><br/>design + tasks + acceptance criteria"]
+    A --> T["<b>Test engineer</b><br/>writes failing tests first"]
+    T --> I["<b>Implementer</b><br/>smallest passing change"]
+    I --> RUN{Tests pass?}
+    RUN -- no --> D["<b>Debugger</b><br/>reproduce · isolate · fix"]
+    D --> RUN
+    RUN -- yes --> R{"<b>Reviewer</b><br/>correctness · security · cost"}
+    R -- changes requested --> I
+    R -- approved --> M([Merge])
+    M --> L["Update PLAYBOOK.md<br/>with any new lesson"]
+    D -- "3 failed fix attempts" --> H[/"Escalate to me<br/>with findings"/]
+    R -- "3 review rounds" --> H
+    S["<b>LLM platform specialist</b><br/>consulted on any AI code"] -.-> I

@@ -1,21 +1,8 @@
 # Team Workflow
 
-```mermaid
-flowchart TD
-    F[Feature request] --> A[Architect<br/>design + tasks + acceptance criteria]
-    A --> T[Test engineer<br/>failing tests first]
-    T --> I[Implementer<br/>smallest passing change]
-    I --> RUN{Tests pass?}
-    RUN -- no --> D[Debugger<br/>reproduce · isolate · fix]
-    D --> RUN
-    RUN -- yes --> R{Reviewer<br/>correctness · security · cost}
-    R -- changes requested --> I
-    R -- approved --> M[Merge]
-    D -- "3 failed fix attempts" --> H[Escalate to me<br/>with findings]
-    R -- "3 review rounds" --> H
-    M --> L[Update PLAYBOOK.md<br/>with any new lesson]
-    B[LLM platform specialist] -. consulted for AI code .-> A & I & R
-```
+<p align="center">
+  <img src="../docs/diagrams/dev-team-workflow.png" alt="Development team workflow: architect, test engineer, implementer, debugger and reviewer loops with escalation after three attempts" width="560">
+</p>
 
 ## Break conditions
 
