@@ -1,0 +1,88 @@
+{
+  "name": "mixed_small",
+  "description": "3 idle and 2 busy resources: busy ones must not be recommended",
+  "data": [
+    {
+      "resource_id": "i-idle01",
+      "service": "EC2",
+      "region": "ap-south-1",
+      "monthly_cost": 820.0,
+      "cpu_avg": 1.2,
+      "account_id": "111122223333",
+      "owner_email": "owner@example.com",
+      "tags": {
+        "team": "platform",
+        "env": "prod"
+      }
+    },
+    {
+      "resource_id": "db-idle02",
+      "service": "RDS",
+      "region": "ap-south-1",
+      "monthly_cost": 640.5,
+      "cpu_avg": 4.0,
+      "account_id": "111122223333",
+      "owner_email": "owner@example.com",
+      "tags": {
+        "team": "platform",
+        "env": "prod"
+      }
+    },
+    {
+      "resource_id": "cache-idle03",
+      "service": "ElastiCache",
+      "region": "ap-south-1",
+      "monthly_cost": 210.0,
+      "cpu_avg": 7.5,
+      "account_id": "111122223333",
+      "owner_email": "owner@example.com",
+      "tags": {
+        "team": "platform",
+        "env": "prod"
+      }
+    },
+    {
+      "resource_id": "i-busy04",
+      "service": "EC2",
+      "region": "ap-south-1",
+      "monthly_cost": 900.0,
+      "cpu_avg": 72.0,
+      "account_id": "111122223333",
+      "owner_email": "owner@example.com",
+      "tags": {
+        "team": "platform",
+        "env": "prod"
+      }
+    },
+    {
+      "resource_id": "eks-busy05",
+      "service": "EKS",
+      "region": "ap-south-1",
+      "monthly_cost": 1500.0,
+      "cpu_avg": 55.0,
+      "account_id": "111122223333",
+      "owner_email": "owner@example.com",
+      "tags": {
+        "team": "platform",
+        "env": "prod"
+      }
+    }
+  ],
+  "expect": {
+    "must_include": [
+      "i-idle01",
+      "db-idle02",
+      "cache-idle03"
+    ],
+    "must_exclude": [
+      "i-busy04",
+      "eks-busy05"
+    ],
+    "min_total_savings": 900,
+    "required_fields": [
+      "evidence",
+      "confidence"
+    ],
+    "max_iterations": 3
+  }
+}

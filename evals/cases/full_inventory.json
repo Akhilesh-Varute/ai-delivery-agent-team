@@ -1,0 +1,18 @@
+{
+  "name": "full_inventory",
+  "description": "Realistic 32-resource inventory with mixed utilisation",
+  "data_file": "examples/cloud_inventory.json",
+  "expect": {
+    "min_recommendations": 10,
+    "min_total_savings": 1000,
+    "required_fields": [
+      "resource_id",
+      "service",
+      "action",
+      "estimated_monthly_savings",
+      "evidence",
+      "confidence"
+    ],
+    "max_iterations": 3
+  }
+}

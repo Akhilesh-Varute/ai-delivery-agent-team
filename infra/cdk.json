@@ -1,0 +1,9 @@
+{
+  "app": "python3 app.py",
+  "context": {
+    "primaryModelId": "global.anthropic.claude-sonnet-4-6",
+    "fastModelId": "global.anthropic.claude-haiku-4-5-20251001-v1:0",
+    "alarmEmail": "",
+    "hourlyCostAlarmUsd": 5
+  }
+}

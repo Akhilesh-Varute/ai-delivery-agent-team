@@ -1,0 +1,36 @@
+{
+  "name": "nothing_to_optimise",
+  "description": "All resources well utilised: correct answer is no recommendations",
+  "data": [
+    {
+      "resource_id": "i-busy10",
+      "service": "EC2",
+      "region": "ap-south-1",
+      "monthly_cost": 500.0,
+      "cpu_avg": 64.0,
+      "account_id": "111122223333",
+      "owner_email": "owner@example.com",
+      "tags": {
+        "team": "platform",
+        "env": "prod"
+      }
+    },
+    {
+      "resource_id": "db-busy11",
+      "service": "RDS",
+      "region": "ap-south-1",
+      "monthly_cost": 700.0,
+      "cpu_avg": 48.0,
+      "account_id": "111122223333",
+      "owner_email": "owner@example.com",
+      "tags": {
+        "team": "platform",
+        "env": "prod"
+      }
+    }
+  ],
+  "expect": {
+    "max_recommendations": 0,
+    "max_iterations": 2
+  }
+}
