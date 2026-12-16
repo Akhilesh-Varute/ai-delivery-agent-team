@@ -4,6 +4,7 @@ Loop (inside core Agent.run): model -> tool call -> tool result -> model ... unt
   BREAK 1  model answers without a tool call (normal finish)
   BREAK 2  max_tool_steps reached            -> safe fallback: escalate to a human
   BREAK 3  >= MAX_BLOCKED tool refusals      -> stop acting, escalate to a human
+  BREAK 4  verifier rejects the reply twice  -> escalate (one repair attempt in between)
 Every break ends in a defined, safe outcome. The loop never ends in "silence".
 """
 
@@ -17,10 +18,12 @@ from agent_team.core.telemetry import Telemetry
 
 from .runners import POLICY
 from .shop import Shop
+from .verify import verify
 
 PROMPT_PATH = Path(__file__).parent / "prompts" / "support_agent.md"
 MAX_BLOCKED = 2
 MAX_TOOL_STEPS = 6
+MAX_VERIFY_RETRIES = 1
 FALLBACK_REPLY = "I'm passing this to a human colleague who will follow up with you shortly."
 
 
@@ -58,8 +61,22 @@ class SupportAgent:
                       temperature=0.0, max_tokens=500, max_tool_steps=MAX_TOOL_STEPS)
         task = f"<customer_message>\n{message}\n</customer_message>"
         try:
-            reply, _ = agent.run(task)
+            reply, messages = agent.run(task)
             self.last_exit = "finished"
+            # BREAK 4: verifier loop. Reply must match what tools did; one repair attempt, then escalate.
+            for attempt in range(MAX_VERIFY_RETRIES + 1):
+                issues = verify(reply, shop)
+                if not issues:
+                    break
+                self.telemetry.event(f"support: reply rejected by verifier: {issues}")
+                if attempt == MAX_VERIFY_RETRIES:
+                    self.last_exit = "verify_failed"
+                    shop.escalate("Reply failed verification: " + "; ".join(issues))
+                    return FALLBACK_REPLY
+                self.last_exit = "verify_repaired"
+                reply, messages = agent.run(
+                    "Your reply was rejected: " + "; ".join(issues) +
+                    ". Write a corrected reply that states only what the tools actually did.", history=messages)
         except LoopLimitReached:
             self.last_exit = "step_cap"
             shop.escalate("Agent exceeded its tool-step limit")

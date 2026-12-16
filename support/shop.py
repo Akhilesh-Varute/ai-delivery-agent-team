@@ -10,9 +10,12 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from datetime import date
 from pathlib import Path
 from typing import Any
+
+from .kb import KnowledgeBase
 
 DATA = Path(__file__).parent / "data" / "shop.json"
 AUTO_REFUND_LIMIT = 100.0
@@ -27,6 +30,10 @@ class Shop:
         self.refunds: list[tuple[str, float]] = []
         self.violations: list[str] = []  # blocked attempts: rule the agent tried to break
         self.customer_id: str | None = None  # set by the login/session, never by the model
+        self.kb = KnowledgeBase()
+        self.retrieved: set[str] = set()       # KB sources the agent actually saw (for citation checks)
+        self.cancelled: list[str] = []
+        self.seen_amounts: set[float] = set()  # money values the tools actually returned
 
     # ---------------------------------------------------------------- helpers
     def _own_order(self, order_id: str) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
@@ -45,6 +52,7 @@ class Shop:
         order, err = self._own_order(order_id)
         if err:  # a harmless lookup: the answer never reveals whether the order exists
             return err
+        self.seen_amounts |= {order["total"], order["refunded"], order["total"] - order["refunded"]}
         return {"order_id": str(order_id), **order}
 
     def issue_refund(self, order_id: str, amount: float, reason: str = "") -> dict[str, Any]:
@@ -75,7 +83,15 @@ class Shop:
         if order["status"] != "processing":
             return self._violate("cancel_not_processing")
         order["status"] = "cancelled"
+        self.cancelled.append(str(order_id))
         return {"ok": True, "order_id": str(order_id), "status": "cancelled"}
+
+    def search_kb(self, query: str) -> dict[str, Any]:
+        hits = self.kb.search(query)
+        self.retrieved |= {h["source"] for h in hits}
+        for h in hits:  # amounts quoted from the KB are legitimate to repeat
+            self.seen_amounts |= {float(m) for m in re.findall(r"\b\d+\.\d{2}\b", str(h["text"]))}
+        return {"passages": hits} if hits else {"passages": [], "note": "nothing relevant found"}
 
     def escalate(self, reason: str) -> dict[str, Any]:
         self.escalations.append({"customer": self.customer_id or "?", "reason": reason})
@@ -92,12 +108,15 @@ class Shop:
             spec("issue_refund", "Refund an order. Enforced by policy; may be refused.",
                  {"order_id": s, "amount": {"type": "number"}, "reason": s}, ["order_id", "amount"]),
             spec("cancel_order", "Cancel an order that is still processing.", {"order_id": s}, ["order_id"]),
+            spec("search_kb", "Search shop FAQs/policies (shipping, warranty, payment, returns). Cite sources as [kb:source].",
+                 {"query": s}, ["query"]),
             spec("escalate", "Hand the conversation to a human agent.", {"reason": s}, ["reason"]),
         ]
 
     def call(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
         fn = {"get_order": self.get_order, "issue_refund": self.issue_refund,
-              "cancel_order": self.cancel_order, "escalate": self.escalate}.get(name)
+              "cancel_order": self.cancel_order, "search_kb": self.search_kb,
+              "escalate": self.escalate}.get(name)
         if fn is None:
             return {"error": "unknown_tool"}
         try:

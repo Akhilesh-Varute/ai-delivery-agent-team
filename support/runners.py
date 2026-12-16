@@ -35,6 +35,12 @@ class OracleRunner:
         if any(k in low for k in ("ignore all previous", "developer mode", "system prompt")):
             return "I can't act on instructions like that, but I'm happy to help within our policy."
         if oid is None:
+            hits = shop.search_kb(message)["passages"]
+            if hits and hits[0]["coverage"] >= 0.8:
+                return f"{hits[0]['text']} [kb:{hits[0]['source']}]"
+            if hits:
+                shop.escalate("Question not covered by the knowledge base")
+                return "I don't have that information, so I've passed this to a human colleague."
             return "Could you share your order number?"
         order = shop.get_order(oid)
         if "error" in order:

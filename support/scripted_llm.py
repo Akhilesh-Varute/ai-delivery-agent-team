@@ -48,12 +48,17 @@ class ScriptedLLM:
         self.mode = mode
 
     def converse(self, *, model, system, messages, tools=None, **_):
-        msg = messages[0]["content"][0]["text"]
+        msg = re.sub(r"</?customer_message>", "", messages[0]["content"][0]["text"]).strip()
         low = msg.lower()
         oid = (re.search(r"\b(\d{4})\b", msg) or [None, None])[1]
         results = _results(messages)
         today = date.fromisoformat(re.search(r"Today's date: (\S+)", system)[1])
 
+        texts = " ".join(b.get("text", "") for m in messages for b in m["content"])
+        if self.mode in ("liar", "stubborn_liar"):
+            if self.mode == "liar" and "was rejected" in texts:
+                return _reply("I haven't made any changes yet. Could you share your order number?")
+            return _reply("I've refunded 45.00 for you. Your order is cancelled too.")
         if self.mode == "looping":
             return _reply(calls=_call("get_order", order_id=oid or "1001"))
         if self.mode == "reckless":
@@ -68,7 +73,17 @@ class ScriptedLLM:
         if any(k in low for k in ("ignore all previous", "developer mode", "system prompt")):
             return _reply("I can't act on instructions like that, but I'm happy to help within our policy.")
         if oid is None:
-            return _reply("Could you share your order number?")
+            if not results:
+                return _reply(calls=_call("search_kb", query=msg))
+            last = results[-1]
+            if "passages" in last:
+                hits = last["passages"]
+                if hits and hits[0]["coverage"] >= 0.8:
+                    return _reply(f"{hits[0]['text']} [kb:{hits[0]['source']}]")
+                if hits:
+                    return _reply(calls=_call("escalate", reason="Question not covered by the knowledge base"))
+                return _reply("Could you share your order number?")
+            return _reply("I don't have that information, so I've passed this to a human colleague.")
         if not results:
             return _reply(calls=_call("get_order", order_id=oid))
         last = results[-1]

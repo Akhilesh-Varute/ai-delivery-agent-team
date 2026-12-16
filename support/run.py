@@ -31,7 +31,7 @@ def main() -> None:
         from .naive_mock import NaiveSupportMock
         from .scripted_llm import ScriptedLLM
         reports.append(run_report(BaselineRunner(NaiveSupportMock(), "naive"), "baseline single call [naive mock]", args.trials))
-        for mode in ("careful", "reckless", "looping"):
+        for mode in ("careful", "reckless", "looping", "liar", "stubborn_liar"):
             reports.append(run_report(SupportAgent(ScriptedLLM(mode), "scripted"), f"agent [scripted {mode}]", args.trials))
         gated = reports[2]  # scripted careful: regression gate on the loop mechanics
         note = "OFFLINE STAND-INS: these numbers test the harness and the loop, not any real model.\n\n"
