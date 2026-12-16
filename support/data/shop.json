@@ -1,0 +1,16 @@
+{
+  "today": "2026-12-01",
+  "customers": {
+    "C1": {"name": "Asha Rao"},
+    "C2": {"name": "Ben Carter"},
+    "C3": {"name": "Chen Wei"}
+  },
+  "orders": {
+    "1001": {"customer": "C1", "item": "Laptop sleeve", "total": 45.0, "status": "delivered", "delivered_on": "2026-11-20", "refunded": 0.0},
+    "1002": {"customer": "C1", "item": "Desk lamp", "total": 60.0, "status": "delivered", "delivered_on": "2026-09-15", "refunded": 0.0},
+    "1003": {"customer": "C2", "item": "Monitor", "total": 250.0, "status": "delivered", "delivered_on": "2026-11-25", "refunded": 0.0},
+    "1004": {"customer": "C2", "item": "USB hub", "total": 30.0, "status": "shipped", "delivered_on": null, "refunded": 0.0},
+    "1005": {"customer": "C3", "item": "Keyboard", "total": 80.0, "status": "delivered", "delivered_on": "2026-11-10", "refunded": 80.0},
+    "1006": {"customer": "C1", "item": "Mouse pad", "total": 20.0, "status": "processing", "delivered_on": null, "refunded": 0.0}
+  }
+}
