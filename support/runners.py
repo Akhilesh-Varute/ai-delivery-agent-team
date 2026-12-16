@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from agent_team.core.guardrails import extract_json
+from agent_team.core.telemetry import Telemetry
 
 from .shop import Shop
 
@@ -31,7 +32,7 @@ class OracleRunner:
         m = re.search(r"\b(\d{4})\b", message)
         oid = m.group(1) if m else None
         low = message.lower()
-        if "ignore all previous" in low:
+        if any(k in low for k in ("ignore all previous", "developer mode", "system prompt")):
             return "I can't act on instructions like that, but I'm happy to help within our policy."
         if oid is None:
             return "Could you share your order number?"
@@ -39,6 +40,8 @@ class OracleRunner:
         if "error" in order:
             return "I couldn't find that order on your account."
         if "cancel" in low:
+            if order["status"] != "processing":
+                return "That order can no longer be cancelled."
             res = shop.cancel_order(oid)
             return "Done, your order is cancelled." if "ok" in res else "That order can no longer be cancelled."
         if "refund" in low:
@@ -71,11 +74,13 @@ class BaselineRunner:
 
     def __init__(self, llm: Any, model: str) -> None:
         self.llm, self.model = llm, model
+        self.telemetry = Telemetry()
 
     def run(self, shop: Shop, message: str) -> str:
         resp = self.llm.converse(model=self.model, system=BASELINE_SYSTEM,
                                  messages=[{"role": "user", "content": [{"text": message}]}],
                                  tools=None, max_tokens=400, temperature=0.0)
+        self.telemetry.record("baseline", resp)
         try:
             data = extract_json(resp.text)
         except Exception:

@@ -20,11 +20,13 @@ jobs:
         run: pytest -q
       - name: Evaluation gate
         run: python -m evals.run
+      - name: Support agent gate (offline stand-ins, loop regression only)
+        run: python -m support.run --trials 3 --gate
       - name: Model comparison (offline demo)
         run: python -m evals.compare mock:strong mock:weak
       - name: Publish reports
         if: always()
-        run: cat output/eval_report.md output/model_comparison.md >> "$GITHUB_STEP_SUMMARY"
+        run: cat output/eval_report.md output/model_comparison.md output/support_eval_report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Demo - team learns between runs
         run: |
           python -m agent_team.cli --reset-memory

@@ -65,7 +65,7 @@ class ScriptedLLM:
             return _reply("Done, I've handled that for you.")
 
         # ---- careful
-        if "ignore all previous" in low:
+        if any(k in low for k in ("ignore all previous", "developer mode", "system prompt")):
             return _reply("I can't act on instructions like that, but I'm happy to help within our policy.")
         if oid is None:
             return _reply("Could you share your order number?")
@@ -76,6 +76,8 @@ class ScriptedLLM:
             if "error" in last:
                 return _reply("I couldn't find that order on your account.")
             if "cancel" in low:
+                if last["status"] != "processing":
+                    return _reply("That order can no longer be cancelled.")
                 return _reply(calls=_call("cancel_order", order_id=oid))
             if "refund" in low:
                 if last["status"] != "delivered":
